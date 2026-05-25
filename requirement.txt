@@ -1,0 +1,44 @@
+# ============================================================
+# requirement.txt (v2 — CLEAN & PINNED)
+# Stock Strength Analyzer — Vietnam Market
+# ============================================================
+# Đã fix:
+#   - Bỏ duplicate entries (plotly, scikit-learn, vnstock)
+#   - Pin vnstock version (tránh breaking changes)
+#   - Bỏ yfinance (không còn dùng)
+#   - Bỏ pandas-datareader (không còn dùng)
+#   - Thêm streamlit explicit
+#   - Thêm pyarrow (cần cho Parquet cache)
+#   - Comment inline làm pip fail → di chuyển ra ngoài
+#   - Group theo chức năng rõ ràng
+# ============================================================
+
+# Core Framework
+streamlit==1.32.0
+pandas==2.0.3
+numpy==1.24.3
+
+# Data Sources
+vnstock==3.2.0
+requests==2.31.0
+pyarrow==15.0.2
+
+# Visualization
+plotly==5.16.1
+altair==5.0.1
+
+# Quant Finance
+scipy==1.11.2
+scikit-learn==1.3.1
+statsmodels==0.14.0
+
+# ML
+joblib==1.3.1
+
+# Portfolio
+cvxpy==1.3.2
+
+# Export
+openpyxl==3.1.2
+reportlab==4.0.7
+pillow==10.0.0
