@@ -1,0 +1,56 @@
+# .github/workflows/weekly_data_refresh.yml
+# Chạy mỗi Thứ 6 lúc 16:00 UTC (23:00 Hanoi)
+# Fetch giá từ Finvesting/vnstock → Save Parquet
+
+name: Weekly Data Refresh
+
+on:
+  schedule:
+    # Cron: minute hour day_of_month month day_of_week
+    # 0 16 * * 5 = Fri 16:00 UTC (23:00 VN time, sau giờ close)
+    - cron: '0 16 * * 5'
+  workflow_dispatch:  # Allow manual trigger
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install pandas numpy requests pyarrow vnstock==3.2.0
+
+      - name: Fetch and save stock data
+        run: |
+          python scripts/refresh_data.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Commit and push
+        run: |
+          git config user.name "Data Bot"
+          git config user.email "bot@example.com"
+          git add data/*.parquet
+          if git diff --cached --quiet; then
+            echo "No changes to data files"
+          else
+            git commit -m "chore: update stock data [$(date -u +'%Y-%m-%d %H:%M:%S')]"
+            git push
+          fi
+
+      - name: Report status
+        if: always()
+        run: |
+          echo "Data refresh completed at $(date -u +'%Y-%m-%d %H:%M:%S UTC')"
+          echo "Next run: Friday 16:00 UTC"
